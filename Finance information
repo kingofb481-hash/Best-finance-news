@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enhanced Finance News</title>
+<style>
+body { font-family: Arial, sans-serif; margin: 0; background: #f0f2f5; }
+header { background: linear-gradient(45deg,#004aad,#0077ff); color: white; text-align: center; padding: 20px; font-size: 28px; font-weight: bold; box-shadow: 0 3px 10px rgba(0,0,0,0.3); }
+.category-menu { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 15px 0; }
+.category-menu button { padding: 8px 14px; border: none; border-radius: 8px; background: #0077ff; color: white; cursor: pointer; transition: 0.3s; }
+.category-menu button:hover { background: #004aad; }
+#news-container { display: grid; grid-template-columns: repeat(auto-fill,minmax(320px,1fr)); gap: 20px; max-width: 1200px; margin: 0 auto; padding: 10px; }
+.card { background: white; border-radius: 12px; padding: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); transition: 0.3s; border-left: 6px solid #0077ff; }
+.card:hover { transform: translateY(-5px); box-shadow: 0 6px 18px rgba(0,0,0,0.2); }
+.card img { width: 100%; height: 160px; object-fit: cover; border-radius: 8px; }
+.card h3 { margin-top: 10px; color: #004aad; font-size: 18px; }
+.card p { color: #555; }
+.card a { display: inline-block; margin-top: 8px; text-decoration: none; color: #0077ff; font-weight: bold; }
+footer { background: #222; color: #bbb; text-align: center; padding: 15px; margin-top: 40px; }
+</style>
+</head>
+<body>
+<header>📈 Enhanced Finance News (Auto Updated)</header>
+<div class="category-menu">
+  <button onclick="loadCategory('business')">Business</button>
+  <button onclick="loadCategory('crypto')">Crypto</button>
+  <button onclick="loadCategory('gold')">Gold/USD</button>
+  <button onclick="loadCategory('technology')">Technology</button>
+  <button onclick="loadCategory('sports')">Sports Finance</button>
+  <button onclick="loadCategory('pakistan')">Pakistan Finance (Urdu)</button>
+</div>
+<div id="news-container">Loading news...</div>
+<footer>© 2025 Finance Auto News | Powered by RSS Feeds</footer>
+<script>
+const categories = {
+  business: 'https://finance.yahoo.com/news/rssindex',
+  crypto: 'https://www.coindesk.com/arc/outboundfeeds/rss/',
+  gold: 'https://www.kitco.com/news/rss.xml',
+  technology: 'https://www.cnbc.com/id/19854910/device/rss/rss.html',
+  sports: 'https://www.sportskeeda.com/rss',
+  pakistan: 'https://www.geo.tv/rss', // Urdu finance/news feed
+};
+
+async function loadCategory(cat) {
+  const url = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(categories[cat])}`;
+  const container = document.getElementById('news-container');
+  container.innerHTML = 'Loading news...';
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+    container.innerHTML = '';
+    data.items.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        ${item.thumbnail ? `<img src="${item.thumbnail}" alt="News Image">` : ''}
+        <h3>${item.title}</h3>
+        <p>${item.description ? item.description.substring(0,150)+'...' : ''}</p>
+        <a href="${item.link}" target="_blank">Read More</a>
+      `;
+      container.appendChild(card);
+    });
+  } catch(err) {
+    container.innerHTML = '<p style="color:red;">Error loading news. Try again later.</p>';
+  }
+}
+
+// Load default category on page load
+loadCategory('business');
+// Auto-refresh every 60 seconds
+setInterval(() => { const active = document.querySelector('.category-menu button.active'); loadCategory(active ? active.textContent.toLowerCase() : 'business'); }, 60000);
+</script>
+</body>
+</html>
